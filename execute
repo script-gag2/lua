@@ -1,0 +1,32 @@
+local ScreenGui = Instance.new("ScreenGui") local MainFrame = Instance.new("Frame") local UICorner = Instance.new("UICorner") local Title = Instance.new("TextLabel") local Status = Instance.new("TextLabel") local BarBackground = Instance.new("Frame") local BarCorner = Instance.new("UICorner") local BarFill = Instance.new("Frame") local FillCorner = Instance.new("UICorner")
+ScreenGui.Name = "LoadingUI" ScreenGui.Parent = game:GetService("CoreGui") ScreenGui.ResetOnSpawn = false
+MainFrame.Parent = ScreenGui MainFrame.Size = UDim2.new(0, 400, 0, 180) MainFrame.Position = UDim2.new(0.5, -200, 0.5, -90) MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+UICorner.CornerRadius = UDim.new(0, 12) UICorner.Parent = MainFrame
+Title.Parent = MainFrame Title.Size = UDim2.new(1, 0, 0, 45) Title.BackgroundTransparency = 1 Title.Text = "Loading Script" Title.Font = Enum.Font.GothamBold Title.TextSize = 24 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Status.Parent = MainFrame Status.Size = UDim2.new(1, -20, 0, 30) Status.Position = UDim2.new(0, 10, 0, 60) Status.BackgroundTransparency = 1 Status.Text = "Please wait" Status.Font = Enum.Font.Gotham Status.TextSize = 16 Status.TextColor3 = Color3.fromRGB(255, 255, 255)
+BarBackground.Parent = MainFrame BarBackground.Size = UDim2.new(0.85, 0, 0, 20) BarBackground.Position = UDim2.new(0.075, 0, 0.65, 0) BarBackground.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+BarCorner.CornerRadius = UDim.new(1, 0) BarCorner.Parent = BarBackground
+BarFill.Parent = BarBackground BarFill.Size = UDim2.new(0, 0, 1, 0) BarFill.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+FillCorner.CornerRadius = UDim.new(1, 0) FillCorner.Parent = BarFill
+local UIS = game:GetService("UserInputService")
+local dragging = false local dragStart local startPos
+MainFrame.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = true dragStart = input.Position startPos = MainFrame.Position
+input.Changed:Connect(function()
+		if input.UserInputState == Enum.UserInputState.End then
+			dragging = false
+		end
+	end)
+end
+end)
+UIS.InputChanged:Connect(function(input) if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then local delta = input.Position - dragStart MainFrame.Position = UDim2.new( startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y ) end end)
+local running = true
+task.spawn(function() while running do Status.Text = "Please wait" task.wait(3) if not running then break end Status.Text = "Parsing script code..." task.wait(3) end end)
+local duration = 30
+for i = 1, duration * 10 do BarFill.Size = UDim2.new(i / (duration * 10), 0, 1, 0) task.wait(0.1) end
+running = false
+local Popup = Instance.new("Frame") local PopupCorner = Instance.new("UICorner") local PopupText = Instance.new("TextLabel")
+Popup.Parent = ScreenGui Popup.Size = UDim2.new(0, 360, 0, 100) Popup.Position = UDim2.new(0.5, -180, 0.5, -50) Popup.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+PopupCorner.CornerRadius = UDim.new(0, 12) PopupCorner.Parent = Popup
+PopupText.Parent = Popup PopupText.Size = UDim2.new(1, -20, 1, -20) PopupText.Position = UDim2.new(0, 10, 0, 10) PopupText.BackgroundTransparency = 1 PopupText.Font = Enum.Font.Gotham PopupText.TextSize = 18 PopupText.TextWrapped = true PopupText.TextColor3 = Color3.fromRGB(255, 255, 255) PopupText.Text = "Loading complete.\nIf script fails, rejoin and execute again."
+task.delay(5, function() if Popup then Popup:Destroy() end end)
+MainFrame:Destroy()
